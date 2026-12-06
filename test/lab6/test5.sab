@@ -1,0 +1,6 @@
+if TRUE) print 1;
+while (FALSE print 2;
+for var i = 0; i < 3; i += 1) print i;
+for (var i = 0; i < 3; i += 1 print i;
+if (TRUE) var x = 1;
+break;

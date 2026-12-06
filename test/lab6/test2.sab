@@ -1,0 +1,19 @@
+var a = TRUE;
+var b = FALSE;
+var c = TRUE;
+
+print a && b;
+print a || b;
+print (a && b) || c;
+
+if (a && c) {
+    print 1;
+}
+
+if (b || FALSE) {
+    print 2;
+} else {
+    print 3;
+}
+
+if (b || c) print 4;
