@@ -21,10 +21,7 @@ class Interpreter:
             if self.match({TokenType.SEMICOLON}):
                 continue
             try:
-                if self.match(STATEMENT_TOKEN):
-                    self.evaluate_statement()
-                else:
-                    self.expression_statement()
+                self.declaration()
             except SyntaxError as e:
                 print(f"Syntax Error: {e}")
                 self.panic_mode()
@@ -43,30 +40,34 @@ class Interpreter:
             self.advance()
   
   
-  
-    def evaluate_statement(self):
-        if self.previous().type == TokenType.PRINT:
-            self.print_statement()
-        elif self.previous().type == TokenType.LEFT_BRACE:
-            self.block_statement()
-        elif self.previous().type in {TokenType.VAR,
+    def declaration(self):
+        if self.match({TokenType.VAR,
             TokenType.INT,
             TokenType.CHAR,
             TokenType.STR,
             TokenType.FLOAT,
             TokenType.HEX,
-            TokenType.BIN}:
+            TokenType.BIN}):
             self.variable_declaration()
+        else:
+            self.statement()
+        
+        
+        
+    def statement(self):
+        if self.match({TokenType.PRINT}):
+            self.print_statement()
+        elif self.match({TokenType.LEFT_BRACE}):
+            self.block()
+        elif self.match({TokenType.IF}):
+            self.if_statement()
+        else:
+            self.expression_statement()
     
     
     
     def print_statement(self):
-        parser = Expression_Parser(self.tokens[self.cur:])
-        tree, cur = parser.parse()
-        self.cur += cur
-        _, result = Expression_Interpreter(self.variables).get_expression(tree)
-        if isinstance(result, Variable):
-            result = result.value
+        result = self.expression_statement()
         
         if self.interpret_mode:
             if result is None:
@@ -86,38 +87,44 @@ class Interpreter:
         self.advance()
         result = None
         if self.match({TokenType.EQUAL}):
-            parser = Expression_Parser(self.tokens[self.cur:])
-            tree, cur = parser.parse()
-            self.cur += cur
-            _, result = Expression_Interpreter(self.variables).get_expression(tree)
-            if isinstance(result, Variable):
-                result = result.value
+            result = self.expression_statement()
         else:
-            self.match({TokenType.SEMICOLON})
+            if not self.match({TokenType.SEMICOLON}) and not self.at_end():
+                cur_token = self.current()
+                raise SyntaxError(f"Expected ';' at line {cur_token.line}, column {cur_token.column}")
         self.variables.declare(var_type, identifier)
         self.variables.set_value(identifier, result)
     
     
     
-    def expression_statement(self):
+    def expression(self):
         parser = Expression_Parser(self.tokens[self.cur:])
-        tree, cur = parser.parse()
+        tree, cur = parser.parse(check_end=False)
         self.cur += cur
         _, result = Expression_Interpreter(self.variables).get_expression(tree)
+        if isinstance(result, Variable):
+            result = result.value
+        return result
     
     
     
-    def block_statement(self):
+    def expression_statement(self):
+        result = self.expression()
+        if not self.match({TokenType.SEMICOLON}) and not self.at_end():
+            cur_token = self.current()
+            raise SyntaxError(f"Unexpected trailing token '{cur_token.lexeme}' at line {cur_token.line}, column {cur_token.column}")
+        return result
+    
+    
+    
+    def block(self):
         self.variables.enter_block()
         try:
             while not self.check(TokenType.RIGHT_BRACE) and not self.at_end():
                 if self.match({TokenType.SEMICOLON}):
                     continue
                 try:
-                    if self.match(STATEMENT_TOKEN):
-                        self.evaluate_statement()
-                    else:
-                        self.expression_statement()
+                    self.declaration()
                 except SyntaxError as e:
                     print(f"Syntax Error: {e}")
                     self.panic_mode()
@@ -130,7 +137,72 @@ class Interpreter:
         finally:
             self.variables.exit_block()
             
-            
+    
+    
+    def if_statement(self):
+        if not self.match({TokenType.LEFT_PAREN}):
+            cur_token = self.current()
+            raise SyntaxError(f"Expected '(' after 'if' at line {cur_token.line}, column {cur_token.column}")
+        condition = self.expression()
+        if not self.match({TokenType.RIGHT_PAREN}):
+            cur_token = self.current()
+            raise SyntaxError(f"Expected ')' after condition at line {cur_token.line}, column {cur_token.column}")
+
+        if condition:
+            self.statement()
+            if self.match({TokenType.ELSE}):
+                self.skip_statement()
+        
+        else:
+            self.skip_statement()
+            if self.match({TokenType.ELSE}):
+                self.statement()
+        
+        
+    
+    def skip_statement(self):
+        if self.check(TokenType.LEFT_BRACE):
+            self.skip_block()
+        elif self.match({TokenType.IF}):
+            if not self.match({TokenType.LEFT_PAREN}):
+                cur_token = self.current()
+                raise SyntaxError(f"Expected '(' after 'if' at line {cur_token.line}, column {cur_token.column}")
+            level = 1
+            while level != 0 and not self.at_end():
+                if self.match({TokenType.LEFT_PAREN}):
+                    level += 1
+                elif self.match({TokenType.RIGHT_PAREN}):
+                    level -= 1
+                else:
+                    self.advance()
+            if level != 0:
+                cur_token = self.current()
+                raise SyntaxError(f"Expected ')' after condition at line {cur_token.line}, column {cur_token.column}")
+            self.skip_statement()
+            if self.match({TokenType.ELSE}):
+                self.skip_statement()
+        else:
+            while not self.match({TokenType.SEMICOLON}) and not self.at_end():
+                self.advance()
+
+
+
+    def skip_block(self):
+        self.match({TokenType.LEFT_BRACE})
+        
+        level = 1
+        while level != 0 and not self.at_end():
+            if self.match({TokenType.LEFT_BRACE}):
+                level += 1
+            elif self.match({TokenType.RIGHT_BRACE}):
+                level -= 1
+            else:
+                self.advance()
+        
+        if level != 0:
+            cur_token = self.current()
+            raise SyntaxError(f"Expected '}}' at line {cur_token.line}, column {cur_token.column}")
+    
            
     def match(self, types: set[Token]):
         if self.tokens[self.cur].type in types:

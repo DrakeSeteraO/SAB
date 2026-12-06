@@ -86,7 +86,6 @@ class TokenType(Enum):
 
     # Keywords
     IF = auto()
-    ELIF = auto()
     ELSE = auto()
     FOR = auto()
     WHILE = auto()
@@ -189,7 +188,6 @@ WORD_TO_TOKEN = {
     'hex' : TokenType.HEX,
     'void' : TokenType.VOID,
     'if' : TokenType.IF,
-    'elif' : TokenType.ELIF,
     'else' : TokenType.ELSE,
     'for' : TokenType.FOR,
     'while' : TokenType.WHILE,
@@ -388,5 +386,6 @@ STATEMENT_TOKEN = {
     TokenType.FLOAT,
     TokenType.HEX,
     TokenType.BIN,
-    TokenType.LEFT_BRACE
+    TokenType.LEFT_BRACE,
+    TokenType.IF
 }

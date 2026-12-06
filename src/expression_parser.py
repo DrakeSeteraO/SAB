@@ -31,11 +31,11 @@ class Expression_Parser:
     
     
     
-    def parse(self):
+    def parse(self, check_end: bool = True):
         temp = self.evaluate(LAST_LEVEL)
-        if not self.at_end():
+        if check_end and not self.at_end():
             raise SyntaxError(f"Unexpected trailing token '{self.tokens[self.current].lexeme}' at line {self.tokens[self.current].line}, column {self.tokens[self.current].column}")
-        cur = self.current + (1 if self.tokens[self.current].type == TokenType.SEMICOLON else 0)
+        cur = self.current + (1 if check_end and self.tokens[self.current].type == TokenType.SEMICOLON else 0)
         self.current = 0
         return temp, cur
     
