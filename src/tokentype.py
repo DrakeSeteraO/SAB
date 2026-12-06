@@ -95,6 +95,7 @@ class TokenType(Enum):
     FROM = auto()
     PUBLIC = auto()
     PRIVATE = auto()
+    BREAK = auto()
 
     # Punctuation
     COMMA = auto()
@@ -196,7 +197,8 @@ WORD_TO_TOKEN = {
     'print' : TokenType.PRINT,
     'return' : TokenType.RETURN,
     'import' : TokenType.IMPORT,
-    'from' : TokenType.FROM
+    'from' : TokenType.FROM,
+    'break' : TokenType.BREAK
 }
 
 RESERVED_WORDS = [w for w in WORD_TO_TOKEN.keys()]
@@ -387,5 +389,7 @@ STATEMENT_TOKEN = {
     TokenType.HEX,
     TokenType.BIN,
     TokenType.LEFT_BRACE,
-    TokenType.IF
+    TokenType.IF,
+    TokenType.WHILE,
+    TokenType.BREAK
 }

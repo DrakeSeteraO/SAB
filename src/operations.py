@@ -61,16 +61,24 @@ def python_unary(operator: Token, val):
 
 
 def plus_plus(operator: Token, val):
+    target = val
     can_convert, val = type_convert(val, (int, float))
     if can_convert:
-        return True, val + 1
+        res = val + 1
+        if isinstance(target, Variable):
+            target.value = res
+        return True, res
     return False, f"({operator.lexeme} {val})"
 
 
 def minus_minus(operator: Token, val):
+    target = val
     can_convert, val = type_convert(val, (int, float))
     if can_convert:
-        return True, val - 1
+        res = val - 1
+        if isinstance(target, Variable):
+            target.value = res
+        return True, res
     return False, f"({operator.lexeme} {val})"
 
 
