@@ -6,6 +6,10 @@ from variable import Variable, Variable_Stack
 
 
 
+class Break(Exception): pass
+
+
+
 class Interpreter:
     def __init__(self, tokens: list[Token], interpret_mode=False, variables: Variable_Stack = None):
         self.tokens = [t for t in tokens if t.type != TokenType.COMMENT]
@@ -13,6 +17,7 @@ class Interpreter:
         self.instructions = []
         self.interpret_mode = interpret_mode
         self.variables = variables if variables is not None else Variable_Stack()
+        self.loops = 0
     
 
 
@@ -63,6 +68,8 @@ class Interpreter:
             self.if_statement()
         elif self.match({TokenType.WHILE}):
             self.while_statement()
+        elif self.match({TokenType.BREAK}):
+            self.break_statement()
         else:
             self.expression_statement()
     
@@ -214,15 +221,35 @@ class Interpreter:
         if not self.match({TokenType.RIGHT_PAREN}):
             cur_token = self.current()
             raise SyntaxError(f"Expected ')' after condition at line {cur_token.line}, column {cur_token.column}")
+        body = self.cur
         
-        while condition:
-            self.statement()
-            self.cur = start
-            condition = self.expression()
-            self.match({TokenType.RIGHT_PAREN})
+        self.loops += 1
+        try:
+            while condition:
+                try:
+                    self.statement()
+                except Break:
+                    self.cur = body
+                    break
+                self.cur = start
+                condition = self.expression()
+                self.match({TokenType.RIGHT_PAREN})
+        finally:
+            self.loops -= 1
         
         self.skip_statement()
             
+
+
+    def break_statement(self):
+        if not self.loops:
+            cur_token = self.previous()
+            raise SyntaxError(f"'break' outside loop at line {cur_token.line}, column {cur_token.column}")
+        if not self.match({TokenType.SEMICOLON}) and not self.at_end():
+            cur_token = self.current()
+            raise SyntaxError(f"Expected ';' at line {cur_token.line}, column {cur_token.column}")
+        raise Break()
+
 
 
     def skip_block(self):
