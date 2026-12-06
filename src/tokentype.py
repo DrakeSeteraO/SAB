@@ -391,5 +391,6 @@ STATEMENT_TOKEN = {
     TokenType.LEFT_BRACE,
     TokenType.IF,
     TokenType.WHILE,
-    TokenType.BREAK
+    TokenType.BREAK,
+    TokenType.FOR
 }

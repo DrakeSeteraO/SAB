@@ -48,8 +48,7 @@ def retrieve_arguments():
 def perform_instruction(scanner: Scanner, instruction: str, variables: Variable_Stack) -> list[bool, str]:
     try:
         scanner = Scanner()
-        temp = instruction + ";"
-        tokens = scanner.scan(temp.replace(';;', ';'))
+        tokens = scanner.scan(instruction + ";")
         Interpreter(tokens, True, variables).parse()
     except Exception as e:
         return True, str(e)

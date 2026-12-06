@@ -133,6 +133,9 @@ def equal_assign(operator: Token, val1, val2):
 
 
 def op_assign(operator: Token, val1, val2):
+    if not isinstance(val1, Variable):
+        raise ValueError(f"Value cannot be assigned to Variable '{val1}'")
+    target = val1
     can_convert1, val1 = type_convert(val1, OPERATOR_VAL_TYPE[operator.type])
     can_convert2, val2 = type_convert(val2, OPERATOR_VAL_TYPE[operator.type])
     if can_convert1 and can_convert2:
@@ -141,6 +144,7 @@ def op_assign(operator: Token, val1, val2):
             res = eval(f"({repr(val1)}) {base_op} ({repr(val2)})")
             if isinstance(res, Fraction) and res.denominator == 1:
                 res = int(res)
+            target.value = res
             return True, res
         except Exception:
             pass

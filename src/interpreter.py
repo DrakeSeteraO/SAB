@@ -68,6 +68,8 @@ class Interpreter:
             self.if_statement()
         elif self.match({TokenType.WHILE}):
             self.while_statement()
+        elif self.match({TokenType.FOR}):
+            self.for_statement()
         elif self.match({TokenType.BREAK}):
             self.break_statement()
         else:
@@ -169,49 +171,6 @@ class Interpreter:
 
     
     
-    def skip_statement(self):
-        if self.check(TokenType.LEFT_BRACE):
-            self.skip_block()
-        elif self.match({TokenType.IF}):
-            if not self.match({TokenType.LEFT_PAREN}):
-                cur_token = self.current()
-                raise SyntaxError(f"Expected '(' after 'if' at line {cur_token.line}, column {cur_token.column}")
-            level = 1
-            while level != 0 and not self.at_end():
-                if self.match({TokenType.LEFT_PAREN}):
-                    level += 1
-                elif self.match({TokenType.RIGHT_PAREN}):
-                    level -= 1
-                else:
-                    self.advance()
-            if level != 0:
-                cur_token = self.current()
-                raise SyntaxError(f"Expected ')' after condition at line {cur_token.line}, column {cur_token.column}")
-            self.skip_statement()
-            if self.match({TokenType.ELSE}):
-                self.skip_statement()
-        elif self.match({TokenType.WHILE}):
-            if not self.match({TokenType.LEFT_PAREN}):
-                cur_token = self.current()
-                raise SyntaxError(f"Expected '(' after 'while' at line {cur_token.line}, column {cur_token.column}")
-            level = 1
-            while level != 0 and not self.at_end():
-                if self.match({TokenType.LEFT_PAREN}):
-                    level += 1
-                elif self.match({TokenType.RIGHT_PAREN}):
-                    level -= 1
-                else:
-                    self.advance()
-            if level != 0:
-                cur_token = self.current()
-                raise SyntaxError(f"Expected ')' after condition at line {cur_token.line}, column {cur_token.column}")
-            self.skip_statement()
-        else:
-            while not self.match({TokenType.SEMICOLON}) and not self.at_end():
-                self.advance()
-
-    
-    
     def while_statement(self):
         if not self.match({TokenType.LEFT_PAREN}):
             cur_token = self.current()
@@ -241,6 +200,75 @@ class Interpreter:
             
 
 
+    def for_statement(self):
+        if not self.match({TokenType.LEFT_PAREN}):
+            cur_token = self.current()
+            raise SyntaxError(f"Expected '(' after 'for' at line {cur_token.line}, column {cur_token.column}")
+        
+        self.variables.enter_block()
+        try:
+            if not self.match({TokenType.SEMICOLON}):
+                if self.match({TokenType.VAR,
+                    TokenType.INT,
+                    TokenType.CHAR,
+                    TokenType.STR,
+                    TokenType.FLOAT,
+                    TokenType.HEX,
+                    TokenType.BIN}):
+                    self.variable_declaration()
+                else:
+                    self.expression_statement()
+            
+            if self.match({TokenType.SEMICOLON}):
+                is_condition = False
+                condition = True
+            else:
+                condition_start = self.cur
+                is_condition = True
+                condition = self.expression_statement()
+            
+            if self.match({TokenType.RIGHT_PAREN}):
+                is_increment = False
+            else:
+                increment_start = self.cur
+                is_increment = True
+                level = 1
+                while level != 0 and not self.at_end():
+                    if self.match({TokenType.LEFT_PAREN}):
+                        level += 1
+                    elif self.match({TokenType.RIGHT_PAREN}):
+                        level -= 1
+                    else:
+                        self.advance()
+                if level != 0:
+                    cur_token = self.current()
+                    raise SyntaxError(f"Expected ')' after for clauses at line {cur_token.line}, column {cur_token.column}")
+            
+            body = self.cur
+            self.loops += 1
+            try:
+                while condition:
+                    try:
+                        self.cur = body
+                        self.statement()
+                    except Break:
+                        break
+                    if is_increment:
+                        self.cur = increment_start
+                        self.expression()
+                    if is_condition:
+                        self.cur = condition_start
+                        condition = self.expression_statement()
+            finally:
+                self.loops -= 1
+            
+            self.cur = body
+            self.skip_statement()
+        finally:
+            self.variables.exit_block()
+            
+
+
     def break_statement(self):
         if not self.loops:
             cur_token = self.previous()
@@ -249,6 +277,49 @@ class Interpreter:
             cur_token = self.current()
             raise SyntaxError(f"Expected ';' at line {cur_token.line}, column {cur_token.column}")
         raise Break()
+
+
+
+    def skip_statement(self):
+        if self.check(TokenType.LEFT_BRACE):
+            self.skip_block()
+        elif self.match({TokenType.IF}):
+            if not self.match({TokenType.LEFT_PAREN}):
+                cur_token = self.current()
+                raise SyntaxError(f"Expected '(' after '{self.previous().lexeme}' at line {cur_token.line}, column {cur_token.column}")
+            level = 1
+            while level != 0 and not self.at_end():
+                if self.match({TokenType.LEFT_PAREN}):
+                    level += 1
+                elif self.match({TokenType.RIGHT_PAREN}):
+                    level -= 1
+                else:
+                    self.advance()
+            if level != 0:
+                cur_token = self.current()
+                raise SyntaxError(f"Expected ')' after condition at line {cur_token.line}, column {cur_token.column}")
+            self.skip_statement()
+            if self.match({TokenType.ELSE}):
+                self.skip_statement()
+        elif self.match({TokenType.WHILE, TokenType.FOR}):
+            if not self.match({TokenType.LEFT_PAREN}):
+                cur_token = self.current()
+                raise SyntaxError(f"Expected '(' after '{self.previous().lexeme}' at line {cur_token.line}, column {cur_token.column}")
+            level = 1
+            while level != 0 and not self.at_end():
+                if self.match({TokenType.LEFT_PAREN}):
+                    level += 1
+                elif self.match({TokenType.RIGHT_PAREN}):
+                    level -= 1
+                else:
+                    self.advance()
+            if level != 0:
+                cur_token = self.current()
+                raise SyntaxError(f"Expected ')' after condition at line {cur_token.line}, column {cur_token.column}")
+            self.skip_statement()
+        else:
+            while not self.match({TokenType.SEMICOLON}) and not self.at_end():
+                self.advance()
 
 
 
