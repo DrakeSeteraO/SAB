@@ -88,8 +88,16 @@ class Variable_Node(Literal):
 
 
 class Function_Node(Literal):
-    def __init__(self, val_token):
+    def __init__(self, val_token, arguments: list = None):
         super().__init__(val_token)
+        self.arguments = arguments if arguments is not None else []
+    
+    def __str__(self):
+        return f"{self.val_token.lexeme}({', '.join(str(arg) for arg in self.arguments)})"
+    
+    def RPN(self):
+        args = ' '.join(arg.RPN() for arg in self.arguments)
+        return f"{args} {self.val_token.lexeme}()" if args else f"{self.val_token.lexeme}()"
 
 
 

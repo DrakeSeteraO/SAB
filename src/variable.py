@@ -1,5 +1,6 @@
 from tokentype import TokenType
 from sab_token import Token
+from function import Function, BUILTINS
 
 
 
@@ -9,18 +10,27 @@ class Variable:
         self.type = type
         self.identifier = identifier
         self.value = value
+    
+    def get_value(self):
+        return self.value
 
 
 
 class Variable_Stack():
     def __init__(self):
-        self.stack = [{}]
+        self.stack = [dict(BUILTINS)]
     
     
-    def declare(self, type: Token, identifier: Token):
+    def declare_var(self, type: Token, identifier: Token):
         if identifier.literal in self.stack[-1].keys():
             raise Exception(f"Variable '{identifier.literal}' already exists")
         self.stack[-1][identifier.literal] = Variable(identifier, type.type, identifier.literal)
+    
+    
+    def declare_func(self, return_type: Token, identifier: Token, params: list, body: list):
+        if identifier.literal in self.stack[-1].keys():
+            raise Exception(f"Function '{identifier.literal}' already exists")
+        self.stack[-1][identifier.literal] = Function(identifier, return_type.type, identifier.literal, params, body, list(self.stack))
     
     
     def enter_block(self):
@@ -34,7 +44,7 @@ class Variable_Stack():
     
     def get_value(self, identifier: Token):
         ptr = self.find_ptr(identifier)
-        return self.stack[ptr][identifier.literal].value
+        return self.stack[ptr][identifier.literal].get_value()
     
     
     def get_variable(self, identifier: Token):

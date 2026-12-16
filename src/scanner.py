@@ -327,7 +327,7 @@ class Scanner:
         start = self.i
         val = ''
         try:
-            while self.code[self.i].isalpha() or self.code[self.i] == '_':
+            while self.code[self.i].isalnum() or self.code[self.i] == '_':
                 val += self.code[self.i]
                 self.increment()
         except:

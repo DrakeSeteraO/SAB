@@ -44,20 +44,23 @@ class Expression_Parser:
     def evaluate(self, level: int):
         if level <= 0:
             self.match([TokenType.QUOTE, TokenType.DOUBLE_QUOTE])
-            if self.match(TOKEN_TO_LITERAL.keys()):
-                node = TOKEN_TO_LITERAL[self.previous().type](self.previous())
+            if self.match(TOKEN_TO_LITERAL.keys() | TYPE_TOKENS):
+                token = self.previous()
+                if token.type in TYPE_TOKENS:
+                    token = Token(TokenType.IDENTIFIER, token.lexeme, token.lexeme, token.line, token.column)
+                if token.type == TokenType.IDENTIFIER and self.match([TokenType.LEFT_PAREN]):
+                    arguments = []
+                    if not self.check(TokenType.RIGHT_PAREN) and not self.at_end():
+                        arguments.append(self.evaluate(LAST_LEVEL))
+                        while self.match([TokenType.COMMA]):
+                            arguments.append(self.evaluate(LAST_LEVEL))
+                    if not self.match([TokenType.RIGHT_PAREN]):
+                        cur_token = self.tokens[self.current]
+                        raise SyntaxError(f"Expected ')' after arguments at line {cur_token.line}, column {cur_token.column}")
+                    return Function_Node(token, arguments)
+                node = TOKEN_TO_LITERAL[token.type](token)
                 self.match([TokenType.QUOTE, TokenType.DOUBLE_QUOTE])
                 return node
-            
-            if self.match([TokenType.LEFT_PAREN]):
-                expression = self.evaluate(LAST_LEVEL)
-                if not self.match([TokenType.RIGHT_PAREN]):
-                    cur_token = self.tokens[self.current]
-                    raise SyntaxError(f"Expected ')' at line {cur_token.line}, column {cur_token.column}")
-                return Grouping(expression)
-            
-            cur_token = self.tokens[self.current]
-            raise SyntaxError(f"Expected a value at line {cur_token.line}, column {cur_token.column}")
         
         
         elif level == 1:

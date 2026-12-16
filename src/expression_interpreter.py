@@ -1,14 +1,16 @@
 from expression_interpreter_tree import *
 from tokentype import TokenType, UNARY_OPERATIONS, BINARY_OPERATIONS
 from operations import python_trinary, type_convert
-from variable import Variable_Stack
+from variable import Variable, Variable_Stack
+from function import Function
 
 
 
 class Expression_Interpreter:
-    def __init__(self, variable_stack: Variable_Stack, collapse_mode: bool = True):
+    def __init__(self, variable_stack: Variable_Stack, collapse_mode: bool = True, call_func = None):
         self.variable_stack = variable_stack
         self.collapse_mode = collapse_mode
+        self.call_func = call_func
 
 
 
@@ -68,6 +70,24 @@ class Expression_Interpreter:
             return True, int(h_val, 16)
         if isinstance(node, Raw_Node):
             return True, self.RAW_LITERAL[val.upper()]
+        if isinstance(node, Function_Node):
+            func = self.variable_stack.get_variable(node.val_token)
+            if not isinstance(func, Function) and not callable(func):
+                raise ValueError(f"'{node.val_token.literal}' is not a function")
+            args = []
+            for arg in node.arguments:
+                _, arg_val = self.get_expression(arg)
+                if isinstance(arg_val, Variable):
+                    arg_val = arg_val.value
+                args.append(arg_val)
+            if callable(func):
+                try:
+                    return True, func(*args)
+                except TypeError as e:
+                    raise ValueError(str(e))
+            if self.call_func is None:
+                return False, str(node)
+            return True, self.call_func(func, args)
         if isinstance(node, Variable_Node):
             return self.collapse_mode, self.variable_stack.get_variable(node.val_token)
         return False, 'None'

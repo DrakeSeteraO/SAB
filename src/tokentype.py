@@ -379,6 +379,18 @@ EXPRESSION_PRECEDENCE = [
 
 
 
+TYPE_TOKENS = {
+    TokenType.VAR,
+    TokenType.INT,
+    TokenType.CHAR,
+    TokenType.STR,
+    TokenType.FLOAT,
+    TokenType.HEX,
+    TokenType.BIN
+}
+
+
+
 STATEMENT_TOKEN = {
     TokenType.PRINT,
     TokenType.VAR,
@@ -388,9 +400,11 @@ STATEMENT_TOKEN = {
     TokenType.FLOAT,
     TokenType.HEX,
     TokenType.BIN,
+    TokenType.VOID,
     TokenType.LEFT_BRACE,
     TokenType.IF,
     TokenType.WHILE,
     TokenType.BREAK,
-    TokenType.FOR
+    TokenType.FOR,
+    TokenType.RETURN
 }
