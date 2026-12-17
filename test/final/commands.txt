@@ -1,0 +1,5 @@
+python src/SAB.py .\test\final\prime.sab
+
+python src/SAB.py test/final/while.sab
+
+python src/SAB.py test/final/while.sab --ast     

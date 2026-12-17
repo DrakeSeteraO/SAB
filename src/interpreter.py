@@ -18,7 +18,7 @@ class Return(Exception):
 
 
 class Interpreter:
-    def __init__(self, tokens: list[Token], interpret_mode=False, variables: Variable_Stack = None, in_function=False, return_type=None):
+    def __init__(self, tokens: list[Token], interpret_mode=False, variables: Variable_Stack = None, in_function=False, return_type=None, print_ast=False):
         self.tokens = [t for t in tokens if t.type != TokenType.COMMENT]
         self.cur = 0
         self.instructions = []
@@ -27,6 +27,7 @@ class Interpreter:
         self.loops = 0
         self.in_function = in_function
         self.return_type = return_type
+        self.print_ast = print_ast
     
 
 
@@ -124,6 +125,8 @@ class Interpreter:
         tree, cur = parser.parse(check_end=False)
         self.cur += cur
         can_eval, result = Expression_Interpreter(self.variables, call_func=self.call_function).get_expression(tree)
+        if self.print_ast:
+            print(tree.display())
         if not can_eval:
             raise ValueError(f"Invalid operation: {result}")
         if isinstance(result, Variable):

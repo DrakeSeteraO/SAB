@@ -28,7 +28,7 @@ def main(file_name = None):
         
         
         elif len(args.filenames) >= 1:
-            error, message = compile_file(scanner, args.filenames[0])
+            error, message = compile_file(scanner, args.filenames[0], args.ast)
             if error:
                 print(message)
     else:
@@ -41,6 +41,7 @@ def main(file_name = None):
 def retrieve_arguments():
     parser = argparse.ArgumentParser(description=HELP)
     parser.add_argument("filenames", type=str, nargs="*", help="One or more files you want to compile")
+    parser.add_argument("--ast", action="store_true", help="Print expression ASTs")
     return parser.parse_args()
 
 
@@ -56,11 +57,11 @@ def perform_instruction(scanner: Scanner, instruction: str, variables: Variable_
 
 
 
-def compile_file(scanner: Scanner, file_name: str) -> list[bool, str]:
+def compile_file(scanner: Scanner, file_name: str, print_ast: bool = False) -> list[bool, str]:
     try:
         with open(file_name, 'r') as file:
             tokens = scanner.scan(file.read())
-            Interpreter(tokens, True).parse()
+            Interpreter(tokens, True, print_ast=print_ast).parse()
     except Exception as e:
         return True, str(e)
     return False, ''
