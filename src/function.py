@@ -22,8 +22,12 @@ def sab_char(val):
 
 
 
+class SABError(Exception): pass
+
+
+
 def sab_error(msg="Error raised"):
-    raise ValueError(msg)
+    raise SABError(msg)
 
 
 

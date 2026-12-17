@@ -3,7 +3,7 @@ from sab_token import Token
 from expression_parser import Expression_Parser
 from expression_interpreter import Expression_Interpreter
 from variable import Variable, Variable_Stack
-from function import Function
+from function import Function, SABError
 
 
 
@@ -39,7 +39,9 @@ class Interpreter:
             except SyntaxError as e:
                 print(f"Syntax Error: {e}")
                 self.panic_mode()
-            except ValueError as e:
+            except (ValueError, SABError) as e:
+                if self.in_function:
+                    raise
                 print(f"Runtime Error: {e}")
 
 
@@ -121,7 +123,9 @@ class Interpreter:
         parser = Expression_Parser(self.tokens[self.cur:])
         tree, cur = parser.parse(check_end=False)
         self.cur += cur
-        _, result = Expression_Interpreter(self.variables, call_func=self.call_function).get_expression(tree)
+        can_eval, result = Expression_Interpreter(self.variables, call_func=self.call_function).get_expression(tree)
+        if not can_eval:
+            raise ValueError(f"Invalid operation: {result}")
         if isinstance(result, Variable):
             result = result.value
         return result
@@ -148,7 +152,9 @@ class Interpreter:
                 except SyntaxError as e:
                     print(f"Syntax Error: {e}")
                     self.panic_mode()
-                except ValueError as e:
+                except (ValueError, SABError) as e:
+                    if self.in_function:
+                        raise
                     print(f"Runtime Error: {e}")
             
             if not self.match({TokenType.RIGHT_BRACE}):

@@ -309,30 +309,25 @@ class Scanner:
     
     def word_token(self):
         for word in RESERVED_WORDS:
-            try:
-                if self.code[self.i:self.i+len(word)] == word and not self.code[self.i+len(word)].isalnum():
-                    self.tokens.append(Token(WORD_TO_TOKEN[word],
-                                             lexeme=word,
-                                             literal=None,
-                                             line=self.line,
-                                             column=self.column))
-                    self.increment(len(word))
-                    return
-            except:
-                pass
-        
+            end = self.i + len(word)
+            if self.code[self.i:end] == word and (end >= len(self.code) or not (self.code[end].isalnum() or self.code[end] == '_')):
+                self.tokens.append(Token(WORD_TO_TOKEN[word],
+                                         lexeme=word,
+                                         literal=None,
+                                         line=self.line,
+                                         column=self.column))
+                self.increment(len(word))
+                return
+
         if not (self.code[self.i].isalnum() or self.code[self.i] == '_'):
             raise ValueError
-        
+
         start = self.i
         val = ''
-        try:
-            while self.code[self.i].isalnum() or self.code[self.i] == '_':
-                val += self.code[self.i]
-                self.increment()
-        except:
-            pass
-        
+        while self.i < len(self.code) and (self.code[self.i].isalnum() or self.code[self.i] == '_'):
+            val += self.code[self.i]
+            self.increment()
+
         self.tokens.append(Token(tokentype=TokenType.IDENTIFIER,
                                  lexeme=val,
                                  literal=val,
