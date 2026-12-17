@@ -22,6 +22,11 @@ def sab_char(val):
 
 
 
+def sab_error(msg="Error raised"):
+    raise ValueError(msg)
+
+
+
 def sab_isinstance(val, expected):
     if expected is None:
         return val is None
@@ -38,5 +43,7 @@ BUILTINS = {
     'float': float,
     'str': str,
     'char': sab_char,
-    'isinstance': sab_isinstance
+    'bool': bool,
+    'isinstance': sab_isinstance,
+    'error': sab_error
 }

@@ -1,0 +1,35 @@
+bool isPrime(int num){
+    if (!isinstance(num, int)){
+        error("num must be of type int");
+        return;
+    }
+
+    if (num <= 0){
+        error("num must be greater than 0");
+        return;
+    }
+
+    if (num == 1){
+        return FALSE;
+    }
+
+    int i = 2;
+    while(i ** 2 <= num){
+        if (num % i == 0){
+            return FALSE;
+        }
+        ++i;
+    }
+    return TRUE;
+}
+
+
+
+print isPrime(2);       # is a prime number
+print isPrime(1021);    # is a prime number
+print isPrime(1023);    # not a prime number
+print isPrime(9);       # not a prime number
+print isPrime(3.14);    # error
+print isPrime(0);       # error
+print isPrime(-3);      # error
+print isPrime("42");    # error

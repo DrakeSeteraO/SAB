@@ -66,6 +66,7 @@ class TokenType(Enum):
     STR = auto()
     INT = auto()
     FLOAT = auto()
+    BOOL = auto()
     HEX = auto()
     BIN = auto()
     NULL = auto()
@@ -184,6 +185,7 @@ WORD_TO_TOKEN = {
     'char' : TokenType.CHAR,
     'int' : TokenType.INT,
     'str' : TokenType.STR,
+    'bool': TokenType.BOOL,
     'float' : TokenType.FLOAT,
     'bin' : TokenType.BIN,
     'hex' : TokenType.HEX,
@@ -386,7 +388,8 @@ TYPE_TOKENS = {
     TokenType.STR,
     TokenType.FLOAT,
     TokenType.HEX,
-    TokenType.BIN
+    TokenType.BIN,
+    TokenType.BOOL
 }
 
 
@@ -395,6 +398,7 @@ STATEMENT_TOKEN = {
     TokenType.PRINT,
     TokenType.VAR,
     TokenType.INT,
+    TokenType.BOOL,
     TokenType.CHAR,
     TokenType.STR,
     TokenType.FLOAT,
